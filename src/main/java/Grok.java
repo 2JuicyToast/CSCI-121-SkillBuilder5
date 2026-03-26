@@ -78,7 +78,7 @@ public class Grok
     // Accessor methods
     // ---------------------------------------------------------------
 
-    /*
+    /**
      * Returns the power level of this Grok.
      * @return returns the power level of this Grok
      */
@@ -87,47 +87,47 @@ public class Grok
         return powerLevel;
     }
 
-    /*
+    /**
      * Returns true if this Grok is in a dormant state; false otherwise.
      * @return true if this Grok is in a dormant state; false otherwise.
      */
     public boolean isDormant()
     {
-        // TODO: replace this line with your code.
+        return state == GrokState.DORMANT;
     }
 
-    /*
+    /**
      * Returns true if this Grok is in a weakened state; false otherwise.
      * @return true if this Grok is in a weakened state; false otherwise.
      */
     public boolean isWeakened()
     {
-        // TODO: replace this line with your code.
+        return state == GrokState.WEAKENED;
     }
 
-    /*
+    /**
      * Returns true if this Grok is in an active state; false otherwise.
      * @return true if this Grok is in an active state; false otherwise.
      */
     public boolean isActive()
     {
-        // TODO: replace this line with your code.
+        return state == GrokState.ACTIVE;
     }
 
-    /*
+    /**
      * Returns true if this Grok is in a defeated state; false otherwise.
      * @return true if this Grok is in a defeated state; false otherwise.
      */
     public boolean isDefeated()
     {
-        // TODO: replace this line with your code.
+        return state == GrokState.DEFEATED;
     }
 
     // ---------------------------------------------------------------
     // Mutator methods
     // ---------------------------------------------------------------
 
-    /*
+    /**
      * Sets the power level of this Grok.
      * @param powerLevel the power value to set for this Grok.
      */
@@ -136,7 +136,7 @@ public class Grok
         this.powerLevel = powerLevel < 0 ? 0 : powerLevel;
     }
 
-    /*
+    /**
      * Invoked when this Grok takes a PowerPill.
      * The power of the pill is added to the power level of this Grok,
      * and the FSM state is updated accordingly.
@@ -145,10 +145,22 @@ public class Grok
      */
     public void takePowerPill(PowerPill pill)
     {
-        // TODO: replace this line with your code.
+        if (state == GrokState.DEFEATED){
+            return;
+        } else {
+            powerLevel += pill.getPower();
+        }
+
+        if (powerLevel >= 20) {
+            state = GrokState.ACTIVE;
+        } else if (powerLevel > 0) {
+            state = GrokState.WEAKENED;
+        } else {
+            state = GrokState.DORMANT;
+        }
     }
 
-    /*
+    /**
      * Invoked when this Grok takes a hit.  The power level of
      * this Grok is reduced by 5, and the FSM state is updated.
      * If the Grok is DEFEATED, this method has no effect.
@@ -158,6 +170,26 @@ public class Grok
      */
     public void tookHit()
     {
-        // TODO: replace this line with your code.
+        if (state == GrokState.DEFEATED){
+            return;
+        } else {
+            powerLevel -= 5;
+
+            if (powerLevel < 0) {
+                powerLevel = 0;
+            }
+        }
+
+        if (powerLevel == 0) {
+            if (state == GrokState.DORMANT){
+                return;
+            } else {
+                state = GrokState.DEFEATED;
+            }
+        } else if (powerLevel >= 20) {
+            state = GrokState.ACTIVE;
+        } else {
+            state = GrokState.WEAKENED;
+        }
     }
 }
